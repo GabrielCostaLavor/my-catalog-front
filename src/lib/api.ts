@@ -16,6 +16,7 @@ import type {
   GetTagResponse,
   Tag,
 } from '@/lib/types/api';
+import { resolvePublicCompany } from '@/shared/lib/public-company';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE;
 
@@ -26,14 +27,46 @@ const api = axios.create({
   },
 });
 
-// Add request interceptor to include auth token
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('authToken');
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
+/** Mesma chave usada por src/shared/lib (sessão do painel). */
+const AUTH_TOKEN_KEY = 'auth_token';
+
+/** Empresa da vitrine quando nenhuma empresa usa a URL do site (ex.: front local). */
+const FALLBACK_COMPANY_ID = import.meta.env.VITE_COMPANY_ID as string | undefined;
+
+/** Telas do painel usam a empresa da sessão; o resto do site é a vitrine. */
+const isPanelPath = () =>
+  /^\/(dashboard|admin|select-workspace)(\/|$)/.test(window.location.pathname);
+
+api.interceptors.request.use(async (config) => {
+  if (isPanelPath()) {
+    const token = localStorage.getItem(AUTH_TOKEN_KEY);
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  }
+  // Vitrine: espera a empresa do site (achada pela URL e carregada pelo slug,
+  // ver CompanyProvider) para nenhuma requisição sair com a empresa errada.
+  const company = await resolvePublicCompany().catch(() => null);
+  const companyId = company ? String(company.id) : FALLBACK_COMPANY_ID;
+  if (companyId) {
+    config.headers['x-company-id'] = companyId;
   }
   return config;
 });
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error?.response?.status === 401 && isPanelPath()) {
+      localStorage.removeItem(AUTH_TOKEN_KEY);
+      window.location.href = window.location.pathname.startsWith('/admin')
+        ? '/login-admin'
+        : '/login';
+    }
+    return Promise.reject(error);
+  },
+);
 
 export default api;
 
@@ -95,10 +128,14 @@ export const dashboardApi = {
   deleteCharacteristic: (id: string) => api.delete(`/api/characteristic/${id}`),
   getSearchableCharacteristics: () => api.get('/api/characteristic', { params: { is_search: true } }),
 
-  // Users
-  getUsers: () => api.get('/users'),
-  getUserByToken: () => api.get('/users/token'),
-  updateUser: (id: string, data: any) => api.put(`/users/${id}`, data),
+  // Users (da empresa atual)
+  getUsers: (params?: { searchParam?: string; pageNumber?: string }) =>
+    api.get('/api/users', { params }),
+  getAssignableRoles: () => api.get('/api/users/roles'),
+  createUser: (data: { name: string; email: string; password: string; roleId: number }) =>
+    api.post('/api/users', data),
+  updateUser: (id: number | string, data: any) => api.put(`/api/users/${id}`, data),
+  deleteUser: (id: number | string) => api.delete(`/api/users/${id}`),
 
   // Platform Settings
   getPlatformSettings: () => api.get('/api/platform/settings'),

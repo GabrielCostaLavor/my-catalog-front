@@ -2,9 +2,17 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
 import { useEffect } from "react";
 import { DashboardLayout } from "./components/DashboardLayout";
+import { AdminLayout } from "./components/AdminLayout";
+import LoginAdmin from "./pages/LoginAdmin";
+import SelectWorkspace from "./pages/SelectWorkspace";
+import AdminCompanies from "./pages/admin/companies";
+import AdminCompanyDetails from "./pages/admin/companies/details";
+import AdminCatalogList, { AdminCatalogOverview } from "./pages/admin/catalog";
+import { BaseContextProvider } from "./shared/contexts/base-context";
+import { CompanyProvider } from "./shared/contexts/company-context";
 import Analytics from "./pages/Analytics";
 import Users from "./pages/dashboard/users";
 import Categories from "./pages/dashboard/category";
@@ -53,6 +61,7 @@ const App = () => {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <CompanyProvider>
         <TooltipProvider>
           <Toaster />
           <Sonner />
@@ -83,10 +92,30 @@ const App = () => {
                 <Route path="clients" element={<ClientsPage />} />
                 <Route path="clients/requests" element={<ClientRequestsPage />} />
                 <Route path="sales" element={<SalesPage />} />
+                <Route path="users" element={<Users />} />
                 <Route path="settings" element={<Settings />} />
                 <Route path="*" element={<NotFound />} />
               </Route>
-              <Route path="/login" element={<Login />} />
+              <Route
+                path="/login"
+                element={
+                  <BaseContextProvider>
+                    <Login />
+                  </BaseContextProvider>
+                }
+              />
+              <Route path="/login-admin" element={<LoginAdmin />} />
+              <Route path="/select-workspace" element={<SelectWorkspace />} />
+              <Route path="/admin" element={<AdminLayout />}>
+                <Route index element={<Navigate to="/admin/dashboard/companies" replace />} />
+                <Route path="dashboard">
+                  <Route index element={<Navigate to="/admin/dashboard/companies" replace />} />
+                  <Route path="companies" element={<AdminCompanies />} />
+                  <Route path="companies/:companyId" element={<AdminCompanyDetails />} />
+                  <Route path="catalog" element={<AdminCatalogOverview />} />
+                  <Route path="catalog/:resource" element={<AdminCatalogList />} />
+                </Route>
+              </Route>
               <Route path="/" element={<Index />} />
               <Route path="/vehicles" element={<Vehicles />} />
               <Route path="/vehicles/:id" element={<VehicleDetails />} />
@@ -95,6 +124,7 @@ const App = () => {
             </Routes>
           </BrowserRouter>
         </TooltipProvider>
+      </CompanyProvider>
     </QueryClientProvider>
   );
 };

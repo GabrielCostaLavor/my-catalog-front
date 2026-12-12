@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Car, LogIn, ShieldCheck, Sparkles } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -7,50 +7,41 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Separator } from "@/components/ui/separator";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { dashboardApi } from "@/lib/api";
+import { authLoginAction } from "@/domains/auth/action/auth-action";
+import { useBaseContext } from "@/shared/contexts/base-context";
 
+/**
+ * Login do painel da empresa. Fica dentro do BaseContextProvider: com sessão
+ * ativa ele já manda para o /dashboard, e depois do login o usuário escolhe a
+ * empresa em /select-workspace.
+ */
 const Login = () => {
-  const navigate = useNavigate();
   const { toast } = useToast();
+  const { login } = useBaseContext();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    const token = localStorage.getItem("authToken");
-    if (token) {
-      navigate("/dashboard");
-    }
-  }, [navigate]);
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (loading) return;
     setLoading(true);
-    try {
-      const response = await dashboardApi.login({ email, password });
-      const accessToken = response.data?.data?.access_token;
-      if (accessToken) {
-        localStorage.setItem("authToken", accessToken);
-        toast({
-          title: "Login realizado",
-          description: "Bem-vindo de volta ao dashboard.",
-        });
-        navigate("/dashboard");
-      } else {
-        throw new Error("Token inválido");
-      }
-    } catch (error: any) {
+    const resposta = await authLoginAction({ email: email.trim(), password });
+    if (!resposta.ok || !resposta.data?.token) {
       toast({
         title: "Erro ao entrar",
-        description:
-          error?.response?.data?.message || "Credenciais inválidas ou servidor indisponível.",
+        description: resposta.message || "Credenciais inválidas ou servidor indisponível.",
         variant: "destructive",
       });
-    } finally {
       setLoading(false);
+      return;
     }
+    toast({
+      title: "Login realizado",
+      description: "Selecione a empresa para continuar.",
+    });
+    await login(resposta.data.token, resposta.data.user);
   };
 
   return (
@@ -150,6 +141,12 @@ const Login = () => {
                   <span>Dúvidas? Fale com o suporte.</span>
                   <Link to="/" className="text-accent hover:underline">
                     Voltar ao site
+                  </Link>
+                </div>
+                <div className="text-center text-xs text-muted-foreground">
+                  Administra a plataforma?{" "}
+                  <Link to="/login-admin" className="text-accent hover:underline">
+                    Acesso administrativo
                   </Link>
                 </div>
               </form>

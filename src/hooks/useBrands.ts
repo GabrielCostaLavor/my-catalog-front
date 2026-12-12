@@ -9,6 +9,7 @@ export const useBrands = (params?: { page?: number; limit?: number }) => {
       return response.data;
     },
     staleTime: 5 * 1000,
+    refetchOnMount: "always",
     refetchInterval: 30 * 1000,
     refetchOnWindowFocus: true,
     refetchOnReconnect: true,

@@ -1,0 +1,40 @@
+{
+  "roles": {
+    "super_admin": {
+      "label": "Super Administrador",
+      "permissions": [
+        "default_module",
+        "company_module",
+        "users_module",
+        "products_module",
+        "clients_module",
+        "sales_module",
+        "settings_module",
+        "analytics_module",
+        "auth_module"
+      ]
+    },
+    "admin": {
+      "label": "Administrador",
+      "permissions": [
+        "default_module",
+        "company_module",
+        "users_module",
+        "products_module",
+        "clients_module",
+        "sales_module",
+        "settings_module",
+        "analytics_module"
+      ]
+    },
+    "seller": {
+      "label": "Vendedor",
+      "permissions": [
+        "default_module",
+        "clients_module",
+        "sales_module",
+        "analytics_module"
+      ]
+    }
+  }
+}

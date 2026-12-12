@@ -14,7 +14,7 @@ const Dashboard = () => {
 
   const { data: users, isLoading: usersLoading } = useQuery({
     queryKey: ['users'],
-    queryFn: dashboardApi.getUsers,
+    queryFn: () => dashboardApi.getUsers(),
   });
 
   const { data: brands, isLoading: brandsLoading } = useBrands({ page: 1, limit: 50 });
