@@ -1,5 +1,5 @@
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
+import Header from "@/templates/template-1/components/Header";
+import Footer from "@/templates/template-1/components/Footer";
 
 const About = () => {
   return (

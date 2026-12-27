@@ -17,6 +17,7 @@ import type {
   Tag,
 } from '@/lib/types/api';
 import { resolvePublicCompany } from '@/shared/lib/public-company';
+import { getPreviewCompanyId } from '@/shared/lib/store-preview';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE;
 
@@ -30,9 +31,6 @@ const api = axios.create({
 /** Mesma chave usada por src/shared/lib (sessão do painel). */
 const AUTH_TOKEN_KEY = 'auth_token';
 
-/** Empresa da vitrine quando nenhuma empresa usa a URL do site (ex.: front local). */
-const FALLBACK_COMPANY_ID = import.meta.env.VITE_COMPANY_ID as string | undefined;
-
 /** Telas do painel usam a empresa da sessão; o resto do site é a vitrine. */
 const isPanelPath = () =>
   /^\/(dashboard|admin|select-workspace)(\/|$)/.test(window.location.pathname);
@@ -45,12 +43,17 @@ api.interceptors.request.use(async (config) => {
     }
     return config;
   }
-  // Vitrine: espera a empresa do site (achada pela URL e carregada pelo slug,
-  // ver CompanyProvider) para nenhuma requisição sair com a empresa errada.
+  // Pré-visualização das configurações: a empresa que está sendo editada.
+  const previewCompanyId = getPreviewCompanyId();
+  if (previewCompanyId) {
+    config.headers['x-company-id'] = previewCompanyId;
+    return config;
+  }
+  // Vitrine: espera a empresa do site (ver resolvePublicCompany) para nenhuma
+  // requisição sair com a empresa errada.
   const company = await resolvePublicCompany().catch(() => null);
-  const companyId = company ? String(company.id) : FALLBACK_COMPANY_ID;
-  if (companyId) {
-    config.headers['x-company-id'] = companyId;
+  if (company) {
+    config.headers['x-company-id'] = String(company.id);
   }
   return config;
 });

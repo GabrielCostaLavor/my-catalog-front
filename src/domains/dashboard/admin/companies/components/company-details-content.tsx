@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Building2, CalendarDays, Globe, LibraryBig, Loader2, Mail, Phone, User } from "lucide-react";
+import { ArrowLeft, Building2, CalendarDays, Globe, LibraryBig, Loader2, Mail, Palette, Phone, User } from "lucide-react";
 import { toast } from "sonner";
 import { getCompanyAction } from "../action/action";
 import type { ICompany } from "../types";
@@ -77,20 +77,27 @@ const CompanyDetailsContent = ({ companyId }: Props) => {
             </button>
 
             <div className="bg-white border border-gray-100 rounded-2xl shadow-sm p-6 flex flex-col gap-6">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>
                         <h1 className="text-xl font-bold text-gray-900">{company.name ?? "—"}</h1>
                         <p className="text-xs text-gray-400 mt-1">
                             ID #{company.id} · slug <span className="font-mono text-gray-600" data-testid="company-slug">{company.slug}</span>
                         </p>
                     </div>
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
                         <button
                             onClick={() => navigate(`/admin/dashboard/catalog?companyId=${company.id}`)}
                             className="inline-flex h-10 items-center gap-2 px-4 bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 rounded-xl font-semibold text-sm transition-colors"
                         >
                             <LibraryBig className="w-4 h-4" />
                             Ver catálogo
+                        </button>
+                        <button
+                            onClick={() => navigate(`/admin/dashboard/companies/${company.id}/settings`)}
+                            className="inline-flex h-10 items-center gap-2 px-4 bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 rounded-xl font-semibold text-sm transition-colors"
+                        >
+                            <Palette className="w-4 h-4" />
+                            Configurar loja
                         </button>
                         <button
                             onClick={() => setIsEditOpen(true)}

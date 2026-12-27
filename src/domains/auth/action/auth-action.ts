@@ -1,3 +1,4 @@
+import { FIXED_COMPANY_SLUG } from "@/shared/lib/public-company";
 import { AuthService } from "../services/auth";
 import {
     IAuthLoginResponse,
@@ -59,8 +60,10 @@ async function loginWith(
     }
 }
 
+/** No site de uma loja, só entra quem é membro dela. */
 export async function authLoginAction(payload: ISignInForm): Promise<IAuthLoginActionResponse> {
-    return loginWith(() => authService.login(payload));
+    const companySlug = FIXED_COMPANY_SLUG ?? undefined;
+    return loginWith(() => authService.login({ ...payload, companySlug }));
 }
 
 export async function authLoginAdminAction(payload: ISignInForm): Promise<IAuthLoginActionResponse> {
@@ -135,6 +138,7 @@ function toProfile(me: IMeApiData): IProfile {
         user: { id: me.id, name: me.name, email: me.email },
         companyId: me.companyId ?? null,
         companyName: me.companyName ?? null,
+        storeSlug: me.storeSlug ?? null,
         super: Boolean(me.super),
         role: me.role ?? "",
         profiles: me.role ? [me.role] : [],

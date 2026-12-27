@@ -1,7 +1,5 @@
 import { useEffect, useState } from "react";
 import { CheckCircle2, Info, Radar, Rocket } from "lucide-react";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -12,8 +10,10 @@ import {
   isGtmLoaded,
   pushDataLayerEvent,
 } from "@/lib/gtm";
+import { useStoreTemplate } from "./store/StoreShell";
 
 const GoogleTagManager = () => {
+  const { Layout } = useStoreTemplate();
   const gtmId = getGtmId();
   const [status, setStatus] = useState<"idle" | "ready" | "missing">("idle");
   const [lastEvent, setLastEvent] = useState<string | null>(null);
@@ -46,8 +46,7 @@ const GoogleTagManager = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
-      <Header />
+    <Layout className="flex flex-col">
       <main className="container mx-auto px-4 pt-28 pb-16 flex-1 space-y-10">
         <section className="grid gap-6 lg:grid-cols-3">
           <Card className="lg:col-span-2 border border-primary/20 bg-gradient-to-br from-primary/5 via-background to-background">
@@ -159,8 +158,7 @@ const GoogleTagManager = () => {
           </Card>
         </section>
       </main>
-      <Footer />
-    </div>
+    </Layout>
   );
 };
 

@@ -1,0 +1,14 @@
+import { cn } from "@/lib/utils";
+import type { LayoutProps } from "../types";
+import Footer from "./components/Footer";
+import Header from "./components/Header";
+
+const Layout = ({ children, className }: LayoutProps) => (
+  <div className={cn("min-h-screen bg-background", className)}>
+    <Header />
+    {children}
+    <Footer />
+  </div>
+);
+
+export default Layout;

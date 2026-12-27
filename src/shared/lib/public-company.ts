@@ -1,7 +1,12 @@
 import axios from "axios";
 
-/** Chave do slug da empresa no localStorage. */
-export const COMPANY_SLUG_KEY = "company_slug";
+/**
+ * Empresa deste front, definida no build (VITE_COMPANY_SLUG). Com ela, o site é
+ * a loja da empresa e só os membros dela entram no painel. Vazia, o site é o da
+ * plataforma: landing page, painel de todas as empresas e /admin.
+ */
+export const FIXED_COMPANY_SLUG =
+    (import.meta.env.VITE_COMPANY_SLUG as string | undefined)?.trim().toLowerCase() || null;
 
 /** Dados públicos da empresa dona do site (GET /api/companies/public/...). */
 export interface PublicCompany {
@@ -12,13 +17,15 @@ export interface PublicCompany {
     email: string | null;
     phone: string | null;
     language: string | null;
+    /** Visual da vitrine: nome de um template de `src/templates`. */
+    theme: string;
+    logo_url: string | null;
     platform_settings: {
         address: string | null;
         contact_phone: string | null;
         contact_email: string | null;
         facebook_pixel_id: string | null;
         google_tag_id: string | null;
-        logo_attachement: { media_url: string } | null;
     } | null;
 }
 
@@ -32,28 +39,8 @@ interface PublicCompanyResponse {
 // espera esta resolução, então usar o mesmo cliente travaria a requisição.
 const http = axios.create({ baseURL: import.meta.env.VITE_API_BASE as string | undefined });
 
-/** Origem do site sem protocolo nem caminho: "https://loja.com/x" -> "loja.com". */
-export const currentHost = () => window.location.host.toLowerCase();
-
-export const getStoredCompanySlug = () => window.localStorage.getItem(COMPANY_SLUG_KEY);
-
-const storeCompanySlug = (slug: string) => window.localStorage.setItem(COMPANY_SLUG_KEY, slug);
-
-/** Slug da empresa dona da URL atual, ou null se nenhuma empresa usa essa URL. */
-async function fetchSlugByUrl(host: string): Promise<string | null> {
-    try {
-        const res = await http.get<PublicCompanyResponse>("/api/companies/public/by-url", {
-            params: { url: host },
-        });
-        return res.data.data.slug;
-    } catch (error) {
-        if (axios.isAxiosError(error) && error.response?.status === 404) return null;
-        throw error;
-    }
-}
-
-/** Dados da empresa sempre buscados pelo slug. */
-export async function fetchCompanyBySlug(slug: string): Promise<PublicCompany | null> {
+/** null se a empresa não existe ou está inativa; erro se a API não responde. */
+async function fetchCompanyBySlug(slug: string): Promise<PublicCompany | null> {
     try {
         const res = await http.get<PublicCompanyResponse>(
             `/api/companies/public/slug/${encodeURIComponent(slug)}`,
@@ -65,38 +52,64 @@ export async function fetchCompanyBySlug(slug: string): Promise<PublicCompany | 
     }
 }
 
+const CONFIG_KEY = FIXED_COMPANY_SLUG && `company_config:${FIXED_COMPANY_SLUG}`;
+/** Depois disso a config salva é apagada e a loja espera a API de novo. */
+const CONFIG_MAX_AGE_MS = 60 * 60 * 1000;
+
 /**
- * Descobre a empresa do site:
- *  1. busca pela URL atual (só a origem) e salva o slug no localStorage;
- *  2. busca os dados da empresa por esse slug.
- * Se nenhuma empresa usa a URL (ex.: front local sem URL cadastrada), usa o
- * slug salvo antes ou VITE_COMPANY_SLUG; sem nenhum, devolve null e a vitrine
- * cai no VITE_COMPANY_ID.
+ * Config da empresa (tema, logo e contatos) salva no localStorage pelo último
+ * acesso, para a loja abrir direto no visual certo.
  */
-async function resolve(): Promise<PublicCompany | null> {
-    let slug: string | null = null;
+export function getSavedCompany(): PublicCompany | null {
+    if (!CONFIG_KEY) return null;
     try {
-        slug = await fetchSlugByUrl(currentHost());
+        const { company, savedAt } = JSON.parse(window.localStorage.getItem(CONFIG_KEY) ?? "{}");
+        const age = Date.now() - savedAt;
+        // Idade negativa: o relógio do aparelho foi atrasado.
+        const fresh = age >= 0 && age < CONFIG_MAX_AGE_MS;
+        if (fresh && typeof company?.id === "number" && typeof company?.theme === "string") return company;
+        window.localStorage.removeItem(CONFIG_KEY);
     } catch {
-        // API fora do ar: tenta o slug salvo.
+        // Config ilegível: a próxima resposta da API grava por cima.
     }
-    if (slug) storeCompanySlug(slug);
+    return null;
+}
 
-    slug ??= getStoredCompanySlug() ?? (import.meta.env.VITE_COMPANY_SLUG as string | undefined) ?? null;
-    if (!slug) return null;
-
-    const company = await fetchCompanyBySlug(slug).catch(() => null);
-    if (company) storeCompanySlug(company.slug);
-    return company;
+function saveCompany(company: PublicCompany | null) {
+    if (!CONFIG_KEY) return;
+    try {
+        if (company) window.localStorage.setItem(CONFIG_KEY, JSON.stringify({ company, savedAt: Date.now() }));
+        else window.localStorage.removeItem(CONFIG_KEY);
+    } catch {
+        // Sem espaço ou bloqueado: a loja só perde o atalho.
+    }
 }
 
 let pending: Promise<PublicCompany | null> | null = null;
 
 /**
- * Empresa do site, resolvida uma vez por carregamento da página e
- * compartilhada pelo contexto e pelo cliente da API. `force` busca de novo.
+ * Empresa do site, compartilhada pelo contexto e pelo cliente da API: a salva
+ * no localStorage ou, no primeiro acesso, a da API.
  */
-export function resolvePublicCompany(force = false): Promise<PublicCompany | null> {
-    if (!pending || force) pending = resolve();
+export function resolvePublicCompany(): Promise<PublicCompany | null> {
+    if (!pending) {
+        const saved = getSavedCompany();
+        if (!saved) return refreshPublicCompany();
+        pending = Promise.resolve(saved);
+    }
     return pending;
+}
+
+/** Busca na API e atualiza a config salva. Se falhar, a salva continua valendo. */
+export function refreshPublicCompany(): Promise<PublicCompany | null> {
+    if (!FIXED_COMPANY_SLUG) return Promise.resolve(null);
+    const saved = getSavedCompany();
+    const previous = pending ?? (saved && Promise.resolve(saved));
+    const request = fetchCompanyBySlug(FIXED_COMPANY_SLUG).then((company) => {
+        saveCompany(company);
+        pending = Promise.resolve(company);
+        return company;
+    });
+    pending = previous ?? request;
+    return request;
 }

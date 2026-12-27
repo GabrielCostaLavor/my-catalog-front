@@ -290,8 +290,8 @@ const EditProduct = () => {
       }
 
       setModels(modelsRes.data.data || []);
-      setTags(tagsRes.data.data || []);
-      setCharacteristics(charsRes.data.data || []);
+      setTags(((tagsRes.data.data as any) || []).filter((t: any) => t.is_active !== false));
+      setCharacteristics((charsRes.data.data || []).filter((c: any) => c.is_active !== false));
     } catch (error) {
       console.error("Erro ao carregar dados:", error);
       toast({

@@ -9,11 +9,12 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { authLoginAction } from "@/domains/auth/action/auth-action";
 import { useBaseContext } from "@/shared/contexts/base-context";
+import { FIXED_COMPANY_SLUG } from "@/shared/lib/public-company";
 
 /**
  * Login do painel da empresa. Fica dentro do BaseContextProvider: com sessão
- * ativa ele já manda para o /dashboard, e depois do login o usuário escolhe a
- * empresa em /select-workspace.
+ * ativa ele já manda para o /dashboard. No site de uma loja só entram os membros
+ * dela; no da plataforma, o usuário escolhe a empresa em /select-workspace.
  */
 const Login = () => {
   const { toast } = useToast();
@@ -39,7 +40,7 @@ const Login = () => {
     }
     toast({
       title: "Login realizado",
-      description: "Selecione a empresa para continuar.",
+      description: FIXED_COMPANY_SLUG ? "Abrindo o painel da loja." : "Selecione a empresa para continuar.",
     });
     await login(resposta.data.token, resposta.data.user);
   };
@@ -143,12 +144,14 @@ const Login = () => {
                     Voltar ao site
                   </Link>
                 </div>
-                <div className="text-center text-xs text-muted-foreground">
-                  Administra a plataforma?{" "}
-                  <Link to="/login-admin" className="text-accent hover:underline">
-                    Acesso administrativo
-                  </Link>
-                </div>
+                {!FIXED_COMPANY_SLUG && (
+                  <div className="text-center text-xs text-muted-foreground">
+                    Administra a plataforma?{" "}
+                    <Link to="/login-admin" className="text-accent hover:underline">
+                      Acesso administrativo
+                    </Link>
+                  </div>
+                )}
               </form>
             </CardContent>
           </Card>

@@ -23,7 +23,8 @@
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
-      gtag('config', 'G-BTKGNX4PLF');
+      // A pré-visualização das configurações não conta como visita.
+      if (location.pathname !== '/store-preview') gtag('config', 'G-BTKGNX4PLF');
     </script>
   </head>
 

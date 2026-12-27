@@ -2,6 +2,7 @@ import { createContext, ReactNode, useContext, useEffect, useState } from "react
 import { authLogoutAction, authMeAction } from "@/domains/auth/action/auth-action";
 import { IAuthUser, IMeActionResponse, IProfile, IUser } from "@/domains/auth/types";
 import { getAccessToken, removeAccessToken, saveTokenAuth } from "../lib";
+import { FIXED_COMPANY_SLUG } from "../lib/public-company";
 
 
 const LOGIN_PATH = "/login";
@@ -44,8 +45,9 @@ export const BaseContextProvider: React.FC<IBaseContextProvider> = ({ children }
     const [isLoadingProfile, setIsLoadingProfile] = useState<boolean>(true)
     const [token, setToken] = useState<any>()
 
-    // Salva o token em `auth_token` e leva sempre à seleção de empresa; só depois
-    // de selecionada o usuário segue para o dashboard.
+    // Salva o token em `auth_token` e leva à seleção de empresa; só depois de
+    // selecionada o usuário segue para o dashboard. No site de uma loja a sessão
+    // já é dela, então vai direto.
     const login = async (token: string, userData?: IAuthUser) => {
         await saveTokenAuth(token)
         if (userData) {
@@ -55,7 +57,7 @@ export const BaseContextProvider: React.FC<IBaseContextProvider> = ({ children }
                 name: userData.name
             })
         }
-        window.location.replace(SELECT_WORKSPACE_PATH)
+        window.location.replace(FIXED_COMPANY_SLUG ? DASHBOARD_PATH : SELECT_WORKSPACE_PATH)
     }
 
     const logout = async () => {
@@ -80,6 +82,12 @@ export const BaseContextProvider: React.FC<IBaseContextProvider> = ({ children }
     const findUserProfile = async () => {
         const response: IMeActionResponse = await authMeAction()
         if (response.ok && response.data) {
+            // Sessão de outra loja, ou da plataforma, não vale neste site.
+            if (response.data.storeSlug !== FIXED_COMPANY_SLUG) {
+                await removeAccessToken();
+                window.location.replace(LOGIN_PATH);
+                return;
+            }
             setProfile(response.data)
             setUser(response.data.user)
             if (!response.data.companyId && window.location.pathname !== SELECT_WORKSPACE_PATH) {

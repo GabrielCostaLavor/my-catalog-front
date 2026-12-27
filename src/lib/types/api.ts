@@ -11,6 +11,7 @@ export interface Characteristic {
   value_type?: string;
   is_required?: boolean;
   is_search?: boolean;
+  is_active?: boolean;
   created_at?: string;
   products?: any[];
 }
@@ -56,6 +57,7 @@ export interface Category {
 export interface Tag {
   id: string;
   name: string;
+  is_active?: boolean;
   created_at?: string;
   updated_at?: string;
 }

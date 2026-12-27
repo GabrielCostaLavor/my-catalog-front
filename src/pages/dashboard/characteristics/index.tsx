@@ -7,6 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { dashboardApi } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
 import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
 import { Characteristic, CharacteristicResponse } from "@/lib/types/api";
 
 const Characteristics = () => {
@@ -34,6 +35,20 @@ const Characteristics = () => {
     };
     fetchCharacteristics();
   }, [toast]);
+
+  const handleToggleActive = async (id: string, is_active: boolean) => {
+    try {
+      await dashboardApi.updateCharacteristic(id, { is_active });
+      setCharacteristics((prev) => prev.map((char) => (char.id === id ? { ...char, is_active } : char)));
+      toast({ title: "Sucesso", description: is_active ? "Característica ativada" : "Característica desativada" });
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Erro",
+        description: error?.response?.data?.message || "Ocorreu um erro ao alterar a característica",
+      });
+    }
+  };
 
   const handleDelete = async (id: string) => {
     if (window.confirm('Tem certeza que deseja deletar esta característica?')) {
@@ -81,6 +96,7 @@ const Characteristics = () => {
               <TableHeader>
                 <TableRow>
                   <TableHead>Nome</TableHead>
+                  <TableHead>Ativa</TableHead>
                   <TableHead className="hidden sm:table-cell">Busca em filtros</TableHead>
                   <TableHead className="hidden md:table-cell">Criada em</TableHead>
                   <TableHead className="hidden lg:table-cell">Produtos</TableHead>
@@ -91,6 +107,13 @@ const Characteristics = () => {
                 {characteristics.map((characteristic) => (
                   <TableRow key={characteristic.id}>
                     <TableCell className="font-medium">{characteristic.name}</TableCell>
+                    <TableCell>
+                      <Switch
+                        checked={characteristic.is_active !== false}
+                        onCheckedChange={(checked) => handleToggleActive(characteristic.id, checked)}
+                        aria-label={`Ativar ${characteristic.name}`}
+                      />
+                    </TableCell>
                     <TableCell className="hidden sm:table-cell">
                       {characteristic.is_search ? (
                         <Badge variant="outline" className="text-green-600 border-green-200 bg-green-50">

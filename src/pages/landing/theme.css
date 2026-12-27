@@ -1,0 +1,69 @@
+/* Landing page da plataforma: as cores e a letra dos encartes de oferta. */
+@import "@fontsource-variable/archivo/wdth.css";
+
+html[data-template="landing"] {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+  --background: 0 0% 100%;
+  --foreground: 20 24% 9%;
+  --card: 0 0% 100%;
+  --card-foreground: 20 24% 9%;
+  --primary: 5 80% 45%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 48 100% 50%;
+  --secondary-foreground: 20 24% 9%;
+  --muted: 20 6% 95%;
+  --muted-foreground: 20 8% 34%;
+  --accent: 20 6% 92%;
+  --accent-foreground: 20 24% 9%;
+  --border: 20 8% 84%;
+  --input: 20 8% 84%;
+  --ring: 20 24% 9%;
+  --radius: 0.5rem;
+}
+
+html[data-template="landing"] body {
+  font-family: "Archivo Variable", "Arial Narrow", Arial, sans-serif;
+}
+
+html[data-template="landing"] :is(h1, h2) {
+  font-stretch: 112%;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+/* Etiqueta de preço, com o furo do barbante. */
+.landing-tag {
+  clip-path: polygon(0.9rem 0, 100% 0, 100% 100%, 0.9rem 100%, 0 50%);
+}
+
+/* Estrela de oferta. */
+.landing-burst {
+  clip-path: polygon(
+    50% 0%, 59% 12%, 71% 4%, 75% 18%, 89% 16%, 87% 30%, 100% 35%, 91% 46%, 100% 58%, 87% 64%, 91% 78%, 77% 79%,
+    74% 93%, 61% 87%, 52% 100%, 42% 88%, 29% 95%, 25% 81%, 11% 82%, 13% 68%, 0% 62%, 9% 51%, 0% 40%, 13% 34%,
+    9% 20%, 23% 19%, 27% 5%, 39% 12%
+  );
+}
+
+@keyframes landing-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+
+.landing-arrive {
+  animation: landing-arrive 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.5s backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-template="landing"] {
+    scroll-behavior: auto;
+  }
+  .landing-arrive {
+    animation: none;
+  }
+}

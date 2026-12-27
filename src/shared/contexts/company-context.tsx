@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
-    getStoredCompanySlug,
-    resolvePublicCompany,
+    getSavedCompany,
+    refreshPublicCompany,
     type PublicCompany,
 } from "@/shared/lib/public-company";
 
@@ -10,52 +10,46 @@ type CompanyStatus = "loading" | "ready" | "not-found" | "error";
 interface CompanyContextValue {
     /** Empresa dona do site, buscada pelo slug. null enquanto carrega ou se não achou. */
     company: PublicCompany | null;
-    /** Slug salvo no localStorage (vem da busca pela URL). */
-    slug: string | null;
     companyId: number | null;
     status: CompanyStatus;
-    /** Busca a empresa de novo (pela URL e depois pelo slug). */
+    /** Busca a empresa de novo. */
     refresh: () => Promise<void>;
 }
 
 const CompanyContext = createContext<CompanyContextValue | null>(null);
 
 /**
- * Empresa do site, global: ao abrir qualquer página, acha a empresa pela URL
- * (só a origem), salva o slug no localStorage e guarda os dados da empresa,
- * buscados pelo slug, neste estado para todas as telas reaproveitarem.
+ * Empresa do site, global. No primeiro acesso espera a API; nos seguintes já
+ * começa com a config do localStorage e a atualiza em segundo plano, para uma
+ * troca de tema ou logo aparecer no próximo carregamento.
  */
 export function CompanyProvider({ children }: { children: ReactNode }) {
-    const [company, setCompany] = useState<PublicCompany | null>(null);
-    const [slug, setSlug] = useState<string | null>(() => getStoredCompanySlug());
-    const [status, setStatus] = useState<CompanyStatus>("loading");
+    const [company, setCompany] = useState<PublicCompany | null>(getSavedCompany);
+    const [status, setStatus] = useState<CompanyStatus>(() => (getSavedCompany() ? "ready" : "loading"));
 
-    const load = useCallback(async (force: boolean) => {
-        setStatus("loading");
+    const refresh = useCallback(async () => {
         try {
-            const found = await resolvePublicCompany(force);
+            const found = await refreshPublicCompany();
             setCompany(found);
-            setSlug(getStoredCompanySlug());
             setStatus(found ? "ready" : "not-found");
         } catch {
-            setCompany(null);
-            setStatus("error");
+            // API fora do ar: continua com a config salva, se houver.
+            setStatus((current) => (current === "ready" ? current : "error"));
         }
     }, []);
 
     useEffect(() => {
-        void load(false);
-    }, [load]);
+        void refresh();
+    }, [refresh]);
 
     const value = useMemo<CompanyContextValue>(
         () => ({
             company,
-            slug,
             companyId: company?.id ?? null,
             status,
-            refresh: () => load(true),
+            refresh,
         }),
-        [company, slug, status, load],
+        [company, status, refresh],
     );
 
     return <CompanyContext.Provider value={value}>{children}</CompanyContext.Provider>;

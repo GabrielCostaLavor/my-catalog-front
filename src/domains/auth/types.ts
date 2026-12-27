@@ -3,6 +3,11 @@ export interface ISignInForm {
     password: string;
 }
 
+export interface ICompanySignInForm extends ISignInForm {
+    /** No site de uma loja: a API só aceita membros dela. */
+    companySlug?: string | undefined;
+}
+
 export interface IRegisterUserForm {
     name: string;
     email: string;
@@ -56,6 +61,8 @@ export interface IProfile {
     companyId: number | null;
     super: boolean;
     companyName?: string | null | undefined;
+    /** Loja a que a sessão está presa, ou null na sessão da plataforma. */
+    storeSlug: string | null;
     role: string;
     profiles: string[];
     permissions: string[];
@@ -70,6 +77,7 @@ export interface IMeApiData {
     super: boolean | null;
     companyId: number | null;
     companyName?: string | null | undefined;
+    storeSlug?: string | null | undefined;
     role?: string | undefined;
     permissions?: string[] | undefined;
 }

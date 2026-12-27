@@ -7,6 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { myWorkspacesAction } from "@/domains/auth/action/auth-action";
 import type { IWorkspace } from "@/domains/auth/services/auth";
 import { ACLProvider } from "@/shared/acl";
+import { FIXED_COMPANY_SLUG } from "@/shared/lib/public-company";
 import { BaseContextProvider, useBaseContext } from "@/shared/contexts/base-context";
 import { AppSidebar } from "./AppSidebar";
 
@@ -32,7 +33,8 @@ function CompanyShell() {
   const companyId = profile?.companyId;
 
   useEffect(() => {
-    if (!userId) return;
+    // No site de uma loja não há troca de empresa.
+    if (!userId || FIXED_COMPANY_SLUG) return;
     void myWorkspacesAction(userId).then((res) => {
       if (res.ok && res.data) setWorkspaces(res.data);
     });
@@ -45,9 +47,11 @@ function CompanyShell() {
           Não foi possível carregar seu acesso a esta empresa.
         </p>
         <div className="flex gap-2">
-          <Button variant="outline" asChild>
-            <Link to="/select-workspace">Trocar empresa</Link>
-          </Button>
+          {!FIXED_COMPANY_SLUG && (
+            <Button variant="outline" asChild>
+              <Link to="/select-workspace">Trocar empresa</Link>
+            </Button>
+          )}
           <Button onClick={() => void logout()}>Sair</Button>
         </div>
       </div>

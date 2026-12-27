@@ -1,6 +1,7 @@
 import BaseService from "@/shared/services/base-service";
 import {
   IAuthLoginApiResponse,
+  ICompanySignInForm,
   IMeApiResponse,
   IRegisterCompanyForm,
   IRegisterUserApiResponse,
@@ -13,8 +14,8 @@ export class AuthService extends BaseService {
     super();
   }
 
-  async login(payload: ISignInForm): Promise<IAuthLoginApiResponse> {
-    return await this.post<IAuthLoginApiResponse, ISignInForm>(
+  async login(payload: ICompanySignInForm): Promise<IAuthLoginApiResponse> {
+    return await this.post<IAuthLoginApiResponse, ICompanySignInForm>(
       "api/auth/login",
       payload,
     );

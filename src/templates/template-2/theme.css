@@ -1,0 +1,28 @@
+/* Cores do promo-cart-send: branco e azul, cantos bem arredondados. */
+html[data-template="template-2"] {
+  --background: 210 30% 98%;
+  --foreground: 215 25% 15%;
+  --card: 0 0% 100%;
+  --card-foreground: 215 25% 15%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 215 25% 15%;
+  --primary: 215 80% 50%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 210 20% 96%;
+  --secondary-foreground: 215 25% 15%;
+  --muted: 210 15% 94%;
+  --muted-foreground: 215 15% 45%;
+  --accent: 215 70% 55%;
+  --accent-foreground: 0 0% 100%;
+  --destructive: 0 72% 51%;
+  --border: 210 20% 90%;
+  --input: 210 20% 90%;
+  --ring: 215 80% 50%;
+  --radius: 1.5rem;
+  --shadow-soft: 0 4px 12px -2px hsl(215 25% 15% / 0.06);
+  --shadow-lift: 0 20px 40px -10px hsl(215 80% 50% / 0.25);
+}
+
+html[data-template="template-2"] :is(h1, h2, h3, h4) {
+  letter-spacing: -0.025em;
+}

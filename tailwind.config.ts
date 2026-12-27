@@ -57,6 +57,19 @@ export default {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
+        // Cores extras dos templates da vitrine (valores no theme.css de cada um).
+        buy: "hsl(var(--buy) / <alpha-value>)",
+        sale: "hsl(var(--sale) / <alpha-value>)",
+        pix: "hsl(var(--pix) / <alpha-value>)",
+      },
+      boxShadow: {
+        soft: "var(--shadow-soft)",
+        lift: "var(--shadow-lift)",
+      },
+      backgroundImage: {
+        "gradient-brand": "var(--gradient-brand)",
+        "gradient-cta": "var(--gradient-cta)",
+        "gradient-overlay": "var(--gradient-overlay)",
       },
       borderRadius: {
         lg: "var(--radius)",
@@ -80,8 +93,13 @@ export default {
             height: "0",
           },
         },
+        "store-fade-in": {
+          from: { opacity: "0", transform: "translateY(10px)" },
+          to: { opacity: "1", transform: "translateY(0)" },
+        },
       },
       animation: {
+        "store-fade-in": "store-fade-in 0.5s ease-out",
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
       },
